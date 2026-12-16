@@ -51,9 +51,9 @@
         .tab { flex: 1; margin: 0; background: #ffffff; color: #475569; border: 1px solid #cbd5e1; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
         .tab.activa { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white; border: none; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
 
-        /* Sugerencias de nombres */
+                /* Sugerencias de nombres (empuja hacia abajo sin tapar el valor) */
         .caja-nombre { position: relative; }
-        .sugerencias { position: absolute; left: 0; right: 0; top: 100%; background: white; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.12); max-height: 260px; overflow-y: auto; z-index: 20; margin-top: 4px; }
+        .sugerencias { background: white; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); max-height: 220px; overflow-y: auto; margin-top: 6px; }
         .sug-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
         .sug-item:last-child { border-bottom: none; }
         .sug-item:active { background: #eff6ff; }
