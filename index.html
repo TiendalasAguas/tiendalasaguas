@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda Las Aguas · Fiados</title>
+        <style>
+        @import url('https://googleapis.com');
+
+        * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: linear-gradient(180deg, #e2e8f0 0%, #f8fafc 100%); min-height: 100vh; margin: 0; padding: 16px; color: #0f172a; }
+        .container { max-width: 480px; margin: 0 auto; }
+        h1 { text-align: center; color: #0f172a; font-size: 1.55rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+        .subtitulo { text-align: center; color: #64748b; font-size: 0.92rem; margin: -2px 0 14px; font-weight: 500; }
+        .estado-nube { text-align: center; font-size: 0.82rem; color: #16a34a; background: #ffffff; padding: 6px 14px; border-radius: 20px; display: table; margin: 0 auto 16px; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+        
+        /* Tarjetas */
+        .card { background: #ffffff; padding: 18px; border-radius: 18px; box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.06); border: 1px solid rgba(226, 232, 240, 0.9); margin-bottom: 16px; }
+        
+        /* Inputs y Botones */
+        input, button { width: 100%; padding: 13px 14px; margin-top: 10px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-size: 0.98rem; transition: all 0.15s ease; }
+        input { background-color: #f8fafc; color: #0f172a; outline: none; }
+        input:focus { border-color: #2563eb; background-color: #ffffff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+        
+        button { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white; border: none; font-weight: 700; cursor: pointer; margin-top: 12px; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22); }
+        button:active { transform: scale(0.98); }
+        button:disabled { background: #94a3b8; box-shadow: none; }
+        
+        .btn-abono { background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 10px rgba(16, 185, 129, 0.22); }
+        .btn-gris { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; box-shadow: none; font-weight: 600; }
+        .btn-anular { background: #ffffff; color: #dc2626; border: 1.5px solid #fecaca; box-shadow: none; font-weight: 600; }
+        
+        /* Lista de clientes en Inicio */
+        .cliente-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 6px; border-bottom: 1px solid #f1f5f9; cursor: pointer; border-radius: 10px; transition: background 0.15s; }
+        .cliente-item:active { background: #f8fafc; }
+        .cliente-item:last-child { border-bottom: none; }
+        .monto-deuda { font-weight: 800; color: #dc2626; background: #fef2f2; padding: 6px 12px; border-radius: 10px; font-size: 1rem; }
+        .monto-aldia { font-weight: 800; color: #16a34a; background: #f0fdf4; padding: 6px 12px; border-radius: 10px; font-size: 1rem; }
+        
+        /* Tarjeta Total en la Calle (Estilo Fintech oscuro) */
+        .resumen-total { text-align: center; font-size: 1.35rem; font-weight: 800; color: #ffffff; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 20px; border-radius: 18px; margin-bottom: 16px; box-shadow: 0 10px 20px -5px rgba(15, 23, 42, 0.35); letter-spacing: -0.3px; }
+        .enlace { background: none; color: #2563eb; border: none; box-shadow: none; font-weight: 600; text-decoration: underline; margin-top: 16px; padding: 6px; font-size: 0.92rem; }
+
+        /* PIN / código */
+        .pantalla-acceso { max-width: 340px; margin: 70px auto 0; text-align: center; }
+        .input-pin { text-align: center; font-size: 1.8rem; letter-spacing: 0.5rem; font-weight: 800; }
+        .msg-error { color: #dc2626; font-weight: 600; min-height: 24px; margin-top: 10px; font-size: 0.9rem; }
+
+        /* Pestañas */
+        .tabs { display: flex; gap: 10px; margin-bottom: 16px; }
+        .tab { flex: 1; margin: 0; background: #ffffff; color: #475569; border: 1px solid #cbd5e1; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
+        .tab.activa { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white; border: none; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+
+        /* Sugerencias de nombres */
+        .caja-nombre { position: relative; }
+        .sugerencias { position: absolute; left: 0; right: 0; top: 100%; background: white; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.12); max-height: 260px; overflow-y: auto; z-index: 20; margin-top: 4px; }
+        .sug-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+        .sug-item:last-child { border-bottom: none; }
+        .sug-item:active { background: #eff6ff; }
+        .sug-nuevo { padding: 12px; color: #64748b; font-size: 0.9rem; background: #f8fafc; }
+        .sug-titulo { padding: 8px 12px 0; color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; font-weight: 700; }
+
+        /* Ficha de cliente (Idéntica para Admin y Cliente) */
+        .ficha-nombre { font-size: 1.35rem; font-weight: 800; color: #0f172a; margin: 6px 0; }
+        .ficha-resumen { display: flex; gap: 8px; margin: 14px 0; }
+        .ficha-resumen div { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 6px; text-align: center; font-size: 0.78rem; color: #64748b; font-weight: 600; }
+        .ficha-resumen b { display: block; font-size: 1.05rem; margin-top: 4px; font-weight: 800; }
+        .mov { padding: 12px 14px; margin-top: 10px; border-radius: 12px; border: 1px solid; border-left: 5px solid; }
+        .mov-fila { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .mov.fiado { background: #fffafa; border-color: #fecaca; border-left-color: #dc2626; }
+        .mov.abono { background: #f6fef9; border-color: #bbf7d0; border-left-color: #16a34a; }
+        .mov small { color: #64748b; display: block; margin-top: 3px; font-size: 0.82rem; }
+        .mov .valor { font-weight: 800; white-space: nowrap; font-size: 1rem; }
+        .mov.fiado .valor { color: #dc2626; }
+        .mov.abono .valor { color: #16a34a; }
+        .mov-botones { display: flex; gap: 8px; margin-top: 10px; }
+        .mov-botones button { margin: 0; padding: 8px; font-size: 0.85rem; border-radius: 10px; }
+
+        /* Código de acceso del cliente */
+        .caja-codigo { background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 14px; padding: 14px; margin: 12px 0; text-align: center; }
+        .codigo-grande { font-size: 2rem; font-weight: 800; letter-spacing: 0.4rem; color: #0f172a; margin: 6px 0; }
+        .btn-whatsapp { display: block; background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); color: white; text-decoration: none; padding: 12px; border-radius: 12px; font-weight: 700; margin-top: 10px; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25); }
+        .solo-consulta { text-align: center; font-size: 0.82rem; color: #64748b; margin-bottom: 14px; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+<!-- PANTALLA DE PIN (DUEÑO) -->
+<div id="pantallaPin" class="pantalla-acceso">
+    <h1>🔒 Tienda Las Aguas</h1>
+    <div class="subtitulo">Cuaderno de Fiados</div>
+    <div class="card">
+        <strong>Ingresa tu PIN</strong>
+        <input type="password" id="pinInput" class="input-pin" inputmode="numeric" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter') entrar()">
+        <button id="btnEntrar" onclick="entrar()">Entrar</button>
+        <div id="pinError" class="msg-error"></div>
+    </div>
+    <button class="enlace" onclick="mostrarPantalla('cliente')">¿Eres cliente? Consulta tu saldo aquí</button>
+</div>
+
+<!-- PANTALLA DE CÓDIGO (CLIENTE) -->
+<div id="pantallaCliente" class="pantalla-acceso" style="display:none;">
+    <h1>🏪 Tienda Las Aguas</h1>
+    <div class="subtitulo">Consulta tu saldo</div>
+    <div class="card">
+        <strong>Ingresa tu código personal</strong>
+        <input type="password" id="codigoInput" class="input-pin" inputmode="numeric" maxlength="8" placeholder="••••••" onkeydown="if(event.key==='Enter') entrarCliente()">
+        <button id="btnEntrarCliente" onclick="entrarCliente()">Ver mi cuenta</button>
+        <div id="codigoError" class="msg-error"></div>
+    </div>
+    <button class="enlace" onclick="mostrarPantalla('pin')">← Volver</button>
+</div>
+
+<!-- VISTA DEL CLIENTE (SOLO CONSULTA) -->
+<div class="container" id="vistaClienteFinal" style="display:none;">
+    <h1>🏪 Tienda Las Aguas</h1>
+    <div class="subtitulo">Mi cuenta</div>
+    <div class="solo-consulta">Solo consulta · no puedes hacer cambios aquí</div>
+    <div id="contenidoCliente"></div>
+    <button class="btn-gris" onclick="refrescarCliente()">🔄 Actualizar</button>
+    <button class="btn-anular" onclick="salirCliente()">Salir</button>
+</div>
+
+<!-- APP DEL DUEÑO (oculta hasta poner el PIN correcto) -->
+<div class="container" id="app" style="display:none;">
+    <h1>🏪 Tienda Las Aguas</h1>
+    <div class="subtitulo">Cuaderno de Fiados</div>
+    <div class="estado-nube" id="estadoNube">Conectando con Google Drive...</div>
+
+    <div class="tabs">
+        <button class="tab activa" id="tabInicio" onclick="cambiarVista('inicio')">🏠 Inicio</button>
+        <button class="tab" id="tabClientes" onclick="cambiarVista('clientes')">👤 Por cliente</button>
+    </div>
+
+    <!-- VISTA INICIO -->
+    <div id="vistaInicio">
+        <div class="resumen-total" id="totalGeneral">Total en la calle: $0</div>
+
+        <div class="card">
+            <strong>Registrar Movimiento</strong>
+            <div class="caja-nombre">
+                <input type="text" id="nombreCliente" placeholder="Nombre del cliente" autocomplete="off"
+                       oninput="mostrarSugerencias()" onfocus="mostrarSugerencias()" onblur="setTimeout(ocultarSugerencias, 200)">
+                <div id="sugerencias" class="sugerencias" style="display:none;"></div>
+            </div>
+
+            <input type="number" id="monto" placeholder="Valor ($)" inputmode="numeric">
+            <input type="text" id="detalle" placeholder="Detalle / Productos (Opcional)">
+
+            <div style="display: flex; gap: 10px;">
+                <button id="btnFiar" onclick="enviarMovimiento('Fiado')">+ Fiar</button>
+                <button id="btnAbonar" class="btn-abono" onclick="enviarMovimiento('Abono')">- Abonar</button>
+            </div>
+            <button class="btn-anular" id="btnAnularUltimo" onclick="anularUltimo()">↩️ Anular último movimiento</button>
+        </div>
+
+        <div class="card">
+            <strong>Clientes con Deuda</strong>
+            <input type="text" id="buscador" placeholder="🔍 Buscar cliente..." onkeyup="renderizarLista()">
+            <div id="listaClientes" style="margin-top: 10px;"></div>
+        </div>
+    </div>
+
+    <!-- VISTA POR CLIENTE -->
+    <div id="vistaClientes" style="display:none;">
+        <div class="card" id="cardBusquedaCliente">
+            <strong>Buscar un cliente</strong>
+            <input type="text" id="buscadorCliente" placeholder="🔍 Escribe el nombre..." oninput="renderizarVistaCliente()">
+            <div id="resultadosCliente" style="margin-top: 10px;"></div>
+        </div>
+
+        <div id="fichaCliente"></div>
+    </div>
+</div>
+
+<script>
+    // 👇 URL del Apps Script de la tienda (la base de datos) 👇
+    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzXf-r0pUwGyAlD8fkXJjqO6M7IC7hjnUxow0C4JkTIHpT9LhGdsl4jgL7AsefXenE9/exec";
+
+    // Enlace de esta página (se toma solo de la dirección de Netlify, no hay que cambiarlo)
+    const URL_APP = window.location.origin + window.location.pathname;
+
+    let PIN = "";
+    let CODIGO_CLIENTE = "";
+    let datosAgrupados = {};
+    let filasPlanas = [];
+    let clienteAbierto = null;
+    let ocupado = false;
+
+    /* ---------- Utilidades ---------- */
+    function formatearDinero(valor) {
+        return '$' + Number(valor).toLocaleString('es-CO');
+    }
+
+    function escapeHtml(t) {
+        return String(t ?? '').replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    function formatearFecha(f) {
+        if (typeof f === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(f)) {
+            return new Date(f).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' });
+        }
+        return f;
+    }
+
+    function normalizarNombre(n) {
+        return n.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase());
+    }
+
+    function mostrarPantalla(cual) {
+        document.getElementById('pantallaPin').style.display = cual === 'pin' ? 'block' : 'none';
+        document.getElementById('pantallaCliente').style.display = cual === 'cliente' ? 'block' : 'none';
+        document.getElementById('vistaClienteFinal').style.display = cual === 'vistaCliente' ? 'block' : 'none';
+        document.getElementById('app').style.display = cual === 'app' ? 'block' : 'none';
+    }
+
+    /* ---------- PIN del dueño ---------- */
+    async function entrar() {
+        const pin = document.getElementById('pinInput').value.trim();
+        const msg = document.getElementById('pinError');
+        const btn = document.getElementById('btnEntrar');
+
+        if (!pin) { msg.innerText = 'Escribe el PIN.'; return; }
+
+        btn.disabled = true;
+        msg.style.color = '#2563eb';
+        msg.innerText = 'Verificando...';
+        PIN = pin;
+
+        const resultado = await cargarDesdeNube();
+        btn.disabled = false;
+
+        if (resultado === 'ok') {
+            msg.innerText = '';
+            document.getElementById('pinInput').value = '';
+            mostrarPantalla('app');
+        } else {
+            PIN = '';
+            msg.style.color = '#dc2626';
+            if (resultado === 'pin') msg.innerText = '❌ PIN incorrecto.';
+            else if (resultado === 'bloqueado') msg.innerText = '⏳ Demasiados intentos fallidos. Prueba de nuevo en 15 minutos.';
+            else msg.innerText = '❌ Error de conexión. Revisa tu internet.';
+            document.getElementById('pinInput').value = '';
+        }
+    }
+
+    function volverAlPin() {
+        PIN = '';
+        datosAgrupados = {};
+        filasPlanas = [];
+        clienteAbierto = null;
+        document.getElementById('pinError').innerText = '';
+        mostrarPantalla('pin');
+    }
+
+    /* ---------- Acceso del cliente (solo consulta) ---------- */
+    async function consultarCliente(codigo) {
+        try {
+            const resp = await fetch(URL_SCRIPT + "?api=2&codigo=" + encodeURIComponent(codigo));
+            const json = await resp.json();
+            if (json && json.error === 'BLOQUEADO') return { error: 'bloqueado' };
+            if (json && json.error) return { error: 'codigo' };
+            if (!json || !Array.isArray(json.movimientos)) return { error: 'conexion' };
+            return { datos: json };
+        } catch (e) {
+            return { error: 'conexion' };
+        }
+    }
+
+    async function entrarCliente() {
+        const codigo = document.getElementById('codigoInput').value.trim();
+        const msg = document.getElementById('codigoError');
+        const btn = document.getElementById('btnEntrarCliente');
+
+        if (!codigo) { msg.innerText = 'Escribe tu código.'; return; }
+
+        btn.disabled = true;
+        msg.style.color = '#2563eb';
+        msg.innerText = 'Verificando...';
+
+        const r = await consultarCliente(codigo);
+        btn.disabled = false;
+        document.getElementById('codigoInput').value = '';
+
+        if (r.datos) {
+            msg.innerText = '';
+            CODIGO_CLIENTE = codigo;
+            pintarCliente(r.datos);
+            mostrarPantalla('vistaCliente');
+            return;
+        }
+
+        msg.style.color = '#dc2626';
+        if (r.error === 'bloqueado') msg.innerText = '⏳ Demasiados intentos. Prueba de nuevo en unos minutos.';
+        else if (r.error === 'codigo') msg.innerText = '❌ Código incorrecto.';
+        else msg.innerText = '❌ Error de conexión. Revisa tu internet.';
+    }
+
+    async function refrescarCliente() {
+        const r = await consultarCliente(CODIGO_CLIENTE);
+        if (r.datos) pintarCliente(r.datos);
+        else { alert('No se pudo actualizar.'); salirCliente(); }
+    }
+
+    function salirCliente() {
+        CODIGO_CLIENTE = '';
+        document.getElementById('contenidoCliente').innerHTML = '';
+        document.getElementById('codigoError').innerText = '';
+        mostrarPantalla('pin');
+    }
+
+    function pintarCliente(d) {
+        let fiado = 0, abonado = 0;
+        d.movimientos.forEach(m => { if (m.tipo === 'Fiado') fiado += m.monto; else abonado += m.monto; });
+        const saldo = fiado - abonado;
+
+        const lista = d.movimientos.slice().reverse().map(m => {
+            const esFiado = m.tipo === 'Fiado';
+            return `
+                <div class="mov ${esFiado ? 'fiado' : 'abono'}">
+                    <div class="mov-fila">
+                        <div>
+                            <b>${esFiado ? 'Fiaste' : 'Abonaste'}</b>
+                            <small>📅 ${escapeHtml(formatearFecha(m.fecha))}</small>
+                            ${m.detalle ? `<small>${escapeHtml(m.detalle)}</small>` : ''}
+                        </div>
+                        <div class="valor">${esFiado ? '+' : '−'} ${formatearDinero(m.monto)}</div>
+                    </div>
+                </div>`;
+        }).join('') || '<p style="text-align:center; color:#64748b;">Aún no tienes movimientos.</p>';
+
+        document.getElementById('contenidoCliente').innerHTML = `
+            <div class="card">
+                <div class="ficha-nombre">Hola, ${escapeHtml(d.nombre)} 👋</div>
+                <div class="ficha-resumen">
+                    <div>Debes ahora<b style="color:${saldo > 0 ? '#dc2626' : '#16a34a'}">${saldo > 0 ? formatearDinero(saldo) : 'Al día ✓'}</b></div>
+                    <div>Total fiado<b style="color:#dc2626">${formatearDinero(fiado)}</b></div>
+                    <div>Total abonado<b style="color:#16a34a">${formatearDinero(abonado)}</b></div>
+                </div>
+                <strong>Tus movimientos (más reciente primero)</strong>
+                ${lista}
+            </div>`;
+    }
+
+    /* ---------- Datos (dueño) ---------- */
+    async function cargarDesdeNube() {
+        const estado = document.getElementById('estadoNube');
+        estado.innerText = "🔄 Sincronizando con Google Sheets...";
+        estado.style.color = "#2563eb";
+
+        try {
+            const respuesta = await fetch(URL_SCRIPT + "?api=1&pin=" + encodeURIComponent(PIN));
+            const filas = await respuesta.json();
+
+            if (filas && filas.error === 'PIN_INCORRECTO') return 'pin';
+            if (filas && filas.error === 'BLOQUEADO') return 'bloqueado';
+            if (!Array.isArray(filas)) return 'error';
+
+            filasPlanas = filas;
+            datosAgrupados = {};
+            filas.forEach(fila => {
+                const nombre = fila.cliente;
+                if (!datosAgrupados[nombre]) {
+                    datosAgrupados[nombre] = { total: 0, historial: [] };
+                }
+                if (fila.tipo === 'Fiado') {
+                    datosAgrupados[nombre].total += fila.monto;
+                } else {
+                    datosAgrupados[nombre].total -= fila.monto;
+                }
+                datosAgrupados[nombre].historial.unshift(fila);
+            });
+
+            renderizarLista();
+            renderizarVistaCliente();
+            estado.innerText = "✅ Datos seguros en Google Drive";
+            estado.style.color = "#16a34a";
+            return 'ok';
+        } catch (error) {
+            estado.innerText = "❌ Error de conexión. Revisa tu internet.";
+            estado.style.color = "#dc2626";
+            return 'error';
+        }
+    }
+
+    async function enviarMovimiento(tipo) {
+        if (ocupado) return;
+        const nombreInput = document.getElementById('nombreCliente').value.trim();
+        const monto = parseFloat(document.getElementById('monto').value);
+        const detalle = document.getElementById('detalle').value.trim();
+
+        if (!nombreInput) return alert('Escribe el nombre del cliente.');
+        if (isNaN(monto) || monto <= 0) return alert('Ingresa un valor válido mayor a 0.');
+
+        const nombre = normalizarNombre(nombreInput);
+
+        if (tipo === 'Abono') {
+            if (!datosAgrupados[nombre] || datosAgrupados[nombre].total <= 0) {
+                return alert('Este cliente no tiene deudas registradas.');
+            }
+            if (monto > datosAgrupados[nombre].total) {
+                return alert(`El abono supera la deuda (${formatearDinero(datosAgrupados[nombre].total)}).`);
+            }
+        }
+
+        const fecha = new Date().toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' });
+
+        const r = await enviarAlServidor(
+            { accion: 'agregar', fecha, cliente: nombre, tipo, monto, detalle },
+            "⏳ Guardando en la nube..."
+        );
+        if (r === 'ok') {
+            document.getElementById('nombreCliente').value = '';
+            document.getElementById('monto').value = '';
+            document.getElementById('detalle').value = '';
+        }
+    }
+
+    /* ---------- Sugerencias de nombres ---------- */
+    function ocultarSugerencias() {
+        document.getElementById('sugerencias').style.display = 'none';
+    }
+
+    function mostrarSugerencias() {
+        const caja = document.getElementById('sugerencias');
+        const texto = document.getElementById('nombreCliente').value.trim().toLowerCase();
+        const todos = Object.keys(datosAgrupados);
+        let nombres, titulo = '';
+
+        if (!texto) {
+            nombres = [];
+            for (let i = filasPlanas.length - 1; i >= 0 && nombres.length < 6; i--) {
+                if (!nombres.includes(filasPlanas[i].cliente)) nombres.push(filasPlanas[i].cliente);
+            }
+            titulo = nombres.length ? '<div class="sug-titulo">Recientes</div>' : '';
+        } else {
+            nombres = todos
+                .filter(n => n.toLowerCase().includes(texto))
+                .sort((a, b) => a.localeCompare(b, 'es'))
+                .slice(0, 6);
+        }
+
+        let html = titulo + nombres.map(n => {
+            const total = datosAgrupados[n].total;
+            return `
+                <div class="sug-item" data-nombre="${escapeHtml(n)}" onpointerdown="elegirSugerencia(this.dataset.nombre); event.preventDefault();">
+                    <strong>${escapeHtml(n)}</strong>
+                    <span class="${total > 0 ? 'monto-deuda' : 'monto-aldia'}" style="font-size:0.95rem;">${total > 0 ? formatearDinero(total) : 'Al día'}</span>
+                </div>`;
+        }).join('');
+
+        const existe = todos.some(n => n.toLowerCase() === texto);
+        if (texto && !existe) {
+            html += '<div class="sug-nuevo">➕ Cliente nuevo: se creará al guardar</div>';
+        }
+
+        if (!html) { caja.style.display = 'none'; return; }
+        caja.innerHTML = html;
+        caja.style.display = 'block';
+    }
+
+    function elegirSugerencia(nombre) {
+        document.getElementById('nombreCliente').value = nombre;
+        ocultarSugerencias();
+        document.getElementById('monto').focus();
+    }
+
+    /* ---------- Envío genérico al servidor ---------- */
+    function bloquearBotones(bloquear) {
+        ocupado = bloquear;
+        ['btnFiar', 'btnAbonar', 'btnAnularUltimo'].forEach(id => {
+            const b = document.getElementById(id);
+            if (b) b.disabled = bloquear;
+        });
+    }
+
+    const MENSAJES_ERROR = {
+        FILA_INVALIDA: 'No se encontró ese movimiento.',
+        YA_ANULADO: 'Ese movimiento ya estaba anulado.',
+        MOVIMIENTO_CAMBIO: 'Ese movimiento cambió mientras tanto. Se actualizó la lista, intenta de nuevo.',
+        MONTO_INVALIDO: 'El valor no es válido.',
+        ACCION_DESCONOCIDA: 'Acción no reconocida. ¿Hiciste la nueva implementación?'
+    };
+
+    async function enviarAlServidor(payload, textoEstado) {
+        bloquearBotones(true);
+        document.getElementById('estadoNube').innerText = textoEstado;
+        let resultado = 'ok';
+
+        try {
+            const resp = await fetch(URL_SCRIPT, {
+                method: 'POST',
+                body: JSON.stringify({ pin: PIN, ...payload })
+            });
+
+            let json = null;
+            try { json = await resp.json(); } catch (e) { /* respuesta ilegible: se verifica recargando */ }
+
+            if (json && (json.error === 'PIN_INCORRECTO' || json.error === 'BLOQUEADO')) {
+                volverAlPin();
+                resultado = 'pin';
+            } else if (json && json.error) {
+                alert(MENSAJES_ERROR[json.error] || 'No se pudo completar la acción.');
+                resultado = 'error';
+            }
+
+            if (resultado !== 'pin') await cargarDesdeNube();
+        } catch (error) {
+            alert("No se pudo completar. Revisa tu conexión a internet.");
+            resultado = 'error';
+        } finally {
+            bloquearBotones(false);
+        }
+        return resultado;
+    }
+
+    /* ---------- Código de acceso para el cliente ---------- */
+    async function pedirCodigo(regenerar) {
+        const nombre = clienteAbierto;
+        if (!nombre) return;
+        if (regenerar && !confirm(`¿Generar un código nuevo para ${nombre}?\n\nEl código anterior dejará de funcionar.`)) return;
+
+        const caja = document.getElementById('cajaCodigo');
+        caja.innerHTML = '<p style="text-align:center;color:#64748b;">Cargando...</p>';
+
+        try {
+            const resp = await fetch(URL_SCRIPT, {
+                method: 'POST',
+                body: JSON.stringify({ pin: PIN, accion: 'codigo', cliente: nombre, regenerar: !!regenerar })
+            });
+            const json = await resp.json();
+
+            if (json.error === 'PIN_INCORRECTO') { volverAlPin(); return; }
+            if (!json.codigo) throw new Error('sin código');
+
+            const mensaje = `Hola ${nombre}, puedes consultar tu saldo en Tienda Las Aguas aquí: ${URL_APP}\nToca "¿Eres cliente?" y escribe este código: ${json.codigo}`;
+            caja.innerHTML = `
+                <div class="caja-codigo">
+                    <small>Código de ${escapeHtml(nombre)}</small>
+                    <div class="codigo-grande">${escapeHtml(json.codigo)}</div>
+                    <a class="btn-whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(mensaje)}">📲 Enviar por WhatsApp</a>
+                    <button class="btn-gris" onclick="pedirCodigo(true)">🔄 Generar uno nuevo</button>
+                </div>`;
+        } catch (e) {
+            caja.innerHTML = '<p style="color:#dc2626;text-align:center;">No se pudo obtener el código. Revisa tu conexión y que hayas hecho la nueva implementación.</p>';
+        }
+    }
+
+    /* ---------- Anular / Corregir ---------- */
+    function textoMovimiento(m) {
+        return `${m.cliente}\n${m.tipo}: ${formatearDinero(m.monto)}\n${formatearFecha(m.fecha)}${m.detalle ? '\n' + m.detalle : ''}`;
+    }
+
+    async function anularMovimiento(fila) {
+        if (ocupado) return;
+        const m = filasPlanas.find(f => f.fila === fila);
+        if (!m) return alert('No se encontró ese movimiento.');
+
+        let aviso = `¿Anular este movimiento?\n\n${textoMovimiento(m)}\n\nSe quitará de la cuenta del cliente.`;
+
+        const info = datosAgrupados[m.cliente];
+        if (m.tipo === 'Fiado' && info && info.total - m.monto < 0) {
+            aviso += `\n\n⚠️ Ojo: el cliente quedaría con saldo a favor de ${formatearDinero(Math.abs(info.total - m.monto))}, porque ya abonó más de lo que quedaría fiado.`;
+        }
+
+        if (!confirm(aviso)) return;
+
+        await enviarAlServidor(
+            { accion: 'anular', fila: m.fila, cliente: m.cliente, montoActual: m.monto },
+            "⏳ Anulando movimiento..."
+        );
+    }
+
+    async function corregirMovimiento(fila) {
+        if (ocupado) return;
+        const m = filasPlanas.find(f => f.fila === fila);
+        if (!m) return alert('No se encontró ese movimiento.');
+
+        const entrada = prompt(`Corregir valor de este movimiento:\n\n${textoMovimiento(m)}\n\nEscribe el valor correcto:`, m.monto);
+        if (entrada === null) return;
+
+        const nuevo = parseFloat(String(entrada).replace(/[^\d.]/g, ''));
+        if (isNaN(nuevo) || nuevo <= 0) return alert('Ingresa un valor válido mayor a 0.');
+        if (nuevo === m.monto) return alert('El valor es el mismo, no hay nada que corregir.');
+
+        const info = datosAgrupados[m.cliente];
+        const diferencia = m.tipo === 'Fiado' ? (nuevo - m.monto) : (m.monto - nuevo);
+        const saldoNuevo = info.total + diferencia;
+        if (saldoNuevo < 0) {
+            return alert(`Con ese valor el cliente quedaría con saldo a favor (${formatearDinero(Math.abs(saldoNuevo))}). Revisa el valor.`);
+        }
+
+        if (!confirm(`¿Confirmas el cambio?\n\n${m.cliente} · ${m.tipo}\nAntes: ${formatearDinero(m.monto)}\nAhora: ${formatearDinero(nuevo)}\n\nEl cliente quedará debiendo ${formatearDinero(saldoNuevo)}.`)) return;
+
+        await enviarAlServidor(
+            { accion: 'corregir', fila: m.fila, cliente: m.cliente, montoActual: m.monto, nuevoMonto: nuevo },
+            "⏳ Corrigiendo movimiento..."
+        );
+    }
+
+    function anularUltimo() {
+        if (filasPlanas.length === 0) return alert('No hay movimientos para anular.');
+        anularMovimiento(filasPlanas[filasPlanas.length - 1].fila);
+    }
+
+    /* ---------- Pestañas ---------- */
+    function cambiarVista(vista) {
+        const esInicio = vista === 'inicio';
+        document.getElementById('vistaInicio').style.display = esInicio ? 'block' : 'none';
+        document.getElementById('vistaClientes').style.display = esInicio ? 'none' : 'block';
+        document.getElementById('tabInicio').classList.toggle('activa', esInicio);
+        document.getElementById('tabClientes').classList.toggle('activa', !esInicio);
+        if (!esInicio) renderizarVistaCliente();
+    }
+
+    /* ---------- Vista Inicio ---------- */
+    function renderizarLista() {
+        const contenedor = document.getElementById('listaClientes');
+        const filtro = document.getElementById('buscador').value.toLowerCase();
+        contenedor.innerHTML = '';
+        let totalCalle = 0;
+
+        for (const [nombre, info] of Object.entries(datosAgrupados)) {
+            totalCalle += info.total;
+            if (info.total > 0 && nombre.toLowerCase().includes(filtro)) {
+                contenedor.innerHTML += `
+                    <div class="cliente-item" data-nombre="${escapeHtml(nombre)}" onclick="irAFicha(this.dataset.nombre)">
+                        <div>
+                            <strong>${escapeHtml(nombre)}</strong><br>
+                            <small style="color:#64748b;">Toca para ver historial</small>
+                        </div>
+                        <div class="monto-deuda">${formatearDinero(info.total)}</div>
+                    </div>
+                `;
+            }
+        }
+
+        if (contenedor.innerHTML === '') {
+            contenedor.innerHTML = '<p style="text-align:center; color:#64748b;">No hay deudas pendientes.</p>';
+        }
+        document.getElementById('totalGeneral').innerText = `Total en la calle: ${formatearDinero(totalCalle)}`;
+    }
+
+    /* ---------- Vista Por Cliente ---------- */
+
+    function irAFicha(nombre) {
+        clienteAbierto = nombre;
+        cambiarVista('clientes');
+    }
+
+    function abrirCliente(nombre) {
+        clienteAbierto = nombre;
+        renderizarVistaCliente();
+        window.scrollTo(0, 0);
+    }
+
+    function cerrarCliente() {
+        clienteAbierto = null;
+        renderizarVistaCliente();
+    }
+
+    function renderizarVistaCliente() {
+        const cardBusqueda = document.getElementById('cardBusquedaCliente');
+        const resultados = document.getElementById('resultadosCliente');
+        const ficha = document.getElementById('fichaCliente');
+
+        // --- Ficha de un cliente ---
+        if (clienteAbierto && datosAgrupados[clienteAbierto]) {
+            cardBusqueda.style.display = 'none';
+            const info = datosAgrupados[clienteAbierto];
+
+            let totalFiado = 0, totalAbonado = 0;
+            info.historial.forEach(m => {
+                if (m.tipo === 'Fiado') totalFiado += m.monto; else totalAbonado += m.monto;
+            });
+
+            const movimientos = info.historial.map(m => {
+                const esFiado = m.tipo === 'Fiado';
+                return `
+                    <div class="mov ${esFiado ? 'fiado' : 'abono'}">
+                        <div class="mov-fila">
+                            <div>
+                                <b>${esFiado ? 'Fió' : 'Abonó'}</b>
+                                <small>📅 ${escapeHtml(formatearFecha(m.fecha))}</small>
+                                ${m.detalle ? `<small>${escapeHtml(m.detalle)}</small>` : ''}
+                            </div>
+                            <div class="valor">${esFiado ? '+' : '−'} ${formatearDinero(m.monto)}</div>
+                        </div>
+                        <div class="mov-botones">
+                            <button class="btn-gris" onclick="corregirMovimiento(${m.fila})">✏️ Corregir</button>
+                            <button class="btn-anular" onclick="anularMovimiento(${m.fila})">🗑️ Anular</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            ficha.innerHTML = `
+                <div class="card">
+                    <button class="btn-gris" style="margin-top:0;" onclick="cerrarCliente()">← Buscar otro cliente</button>
+                    <div class="ficha-nombre">${escapeHtml(clienteAbierto)}</div>
+                    <div class="ficha-resumen">
+                        <div>Debe ahora<b style="color:${info.total > 0 ? '#dc2626' : '#16a34a'}">${formatearDinero(info.total)}</b></div>
+                        <div>Total fiado<b style="color:#dc2626">${formatearDinero(totalFiado)}</b></div>
+                        <div>Total abonado<b style="color:#16a34a">${formatearDinero(totalAbonado)}</b></div>
+                    </div>
+                    <button class="btn-gris" style="margin-top:0;" onclick="pedirCodigo(false)">🔑 Código de acceso del cliente</button>
+                    <div id="cajaCodigo"></div>
+                    <strong>Historial (más reciente primero)</strong>
+                    ${movimientos}
+                </div>
+            `;
+            return;
+        }
+
+        // --- Buscador de clientes ---
+        clienteAbierto = null;
+        ficha.innerHTML = '';
+        cardBusqueda.style.display = 'block';
+
+        const filtro = document.getElementById('buscadorCliente').value.toLowerCase();
+        const nombres = Object.keys(datosAgrupados)
+            .filter(n => n.toLowerCase().includes(filtro))
+            .sort((a, b) => a.localeCompare(b, 'es'));
+
+        if (nombres.length === 0) {
+            resultados.innerHTML = '<p style="text-align:center; color:#64748b;">No se encontraron clientes.</p>';
+            return;
+        }
+
+        resultados.innerHTML = nombres.map(n => {
+            const total = datosAgrupados[n].total;
+            return `
+                <div class="cliente-item" data-nombre="${escapeHtml(n)}" onclick="abrirCliente(this.dataset.nombre)">
+                    <strong>${escapeHtml(n)}</strong>
+                    <div class="${total > 0 ? 'monto-deuda' : 'monto-aldia'}">${total > 0 ? formatearDinero(total) : 'Al día ✓'}</div>
+                </div>
+            `;
+        }).join('');
+    }
+</script>
+
+</body>
+</html>
