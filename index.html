@@ -159,6 +159,12 @@
             <input type="text" id="buscador" placeholder="🔍 Buscar cliente..." onkeyup="renderizarLista()">
             <div id="listaClientes" style="margin-top: 10px;"></div>
         </div>
+
+        <div class="card">
+            <strong>Copia de seguridad</strong>
+            <div id="textoCopia" style="color:#64748b; font-size:0.9rem; margin-top:6px;"></div>
+            <button class="btn-gris" id="btnCopia" onclick="hacerCopia()">Hacer copia ahora</button>
+        </div>
     </div>
 
     <!-- VISTA POR CLIENTE -->
@@ -236,6 +242,7 @@
             msg.innerText = '';
             document.getElementById('pinInput').value = '';
             mostrarPantalla('app');
+            cargarEstadoCopia();
         } else {
             PIN = '';
             msg.style.color = '#dc2626';
@@ -470,10 +477,31 @@
     /* ---------- Envío genérico al servidor ---------- */
     function bloquearBotones(bloquear) {
         ocupado = bloquear;
-        ['btnFiar', 'btnAbonar', 'btnAnularUltimo'].forEach(id => {
+        ['btnFiar', 'btnAbonar', 'btnAnularUltimo', 'btnCopia'].forEach(id => {
             const b = document.getElementById(id);
             if (b) b.disabled = bloquear;
         });
+    }
+
+    /* ---------- Copia de seguridad ---------- */
+    async function cargarEstadoCopia() {
+        const el = document.getElementById('textoCopia');
+        try {
+            const resp = await fetch(URL_SCRIPT, { method: 'POST', body: JSON.stringify({ pin: PIN, accion: 'estadoCopia' }) });
+            const json = await resp.json();
+            if (!json || json.error) return;
+            el.textContent = json.ultimaCopia
+                ? 'Última copia: ' + json.ultimaCopia + '. Se guarda en tu Google Drive.'
+                : 'Todavía no hay ninguna copia hecha.';
+        } catch (e) { /* si falla, se deja el texto como estaba */ }
+    }
+
+    async function hacerCopia() {
+        const r = await enviarAlServidor({ accion: 'copia' }, "⏳ Haciendo copia de seguridad...");
+        if (r === 'ok') {
+            await cargarEstadoCopia();
+            alert('Copia guardada en tu Google Drive.');
+        }
     }
 
     const MENSAJES_ERROR = {
@@ -481,6 +509,7 @@
         YA_ANULADO: 'Ese movimiento ya estaba anulado.',
         MOVIMIENTO_CAMBIO: 'Ese movimiento cambió mientras tanto. Se actualizó la lista, intenta de nuevo.',
         MONTO_INVALIDO: 'El valor no es válido.',
+        COPIA_FALLO: 'No se pudo hacer la copia. Falta autorizar el permiso de Drive (ver las instrucciones).',
         ACCION_DESCONOCIDA: 'Acción no reconocida. ¿Hiciste la nueva implementación?'
     };
 
