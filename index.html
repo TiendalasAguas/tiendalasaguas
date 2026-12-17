@@ -104,7 +104,7 @@
     <div class="subtitulo">Consulta tu saldo</div>
     <div class="card">
         <strong>Ingresa tu código personal</strong>
-        <input type="password" id="codigoInput" class="input-pin" inputmode="numeric" maxlength="8" placeholder="••••••" onkeydown="if(event.key==='Enter') entrarCliente()">
+        <input type="password" id="codigoInput" class="input-pin" inputmode="numeric" maxlength="4" placeholder="••••" oninput="this.value=this.value.replace(/\D/g,'')" onkeydown="if(event.key==='Enter') entrarCliente()">
         <button id="btnEntrarCliente" onclick="entrarCliente()">Ver mi cuenta</button>
         <div id="codigoError" class="msg-error"></div>
     </div>
@@ -274,7 +274,7 @@
         const msg = document.getElementById('codigoError');
         const btn = document.getElementById('btnEntrarCliente');
 
-        if (!codigo) { msg.innerText = 'Escribe tu código.'; return; }
+        if (!/^\d{4}$/.test(codigo)) { msg.style.color = '#dc2626'; msg.innerText = 'El código tiene 4 dígitos.'; return; }
 
         btn.disabled = true;
         msg.style.color = '#2563eb';
